@@ -240,9 +240,8 @@
       show(els.alert);
       speak("Alert activated. Your contacts are being notified.");
     } else {
-      // real use: nothing on screen says an alert was sent. Looks like an idle clock.
-      document.body.classList.add("stealth");
-      show(els.stealth);
+      // real use: the screen stays exactly as it is (normal Guard screen). No alert
+      // text, no black screen. One short vibration only.
       try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
     }
     logEvent("<strong>SILENT ALERT TRIGGERED</strong> (" + escapeHtml(source) + ")", true);
@@ -364,6 +363,7 @@
   var holdTimer = null;
   function holdStart(e) {
     e.preventDefault();
+    if (holdTimer) return;
     if (!document.body.classList.contains("stealth")) els.cancelState.textContent = "Keep holding…";
     holdTimer = window.setTimeout(function () {
       holdTimer = null;
@@ -628,6 +628,14 @@
 
     els.checkinSafe.addEventListener("click", function () { answerCheckin("button"); });
 
+    // Silent mode keeps the normal Guard screen, so the 2-second hold-to-cancel
+    // works anywhere on screen while an alert is active.
+    function silentHoldStart(e) { if (state.alertActive && !isDemo()) holdStart({ preventDefault: function () {} }); }
+    document.addEventListener("touchstart", silentHoldStart, { passive: true });
+    document.addEventListener("mousedown", silentHoldStart);
+    document.addEventListener("touchend", holdEnd);
+    document.addEventListener("touchcancel", holdEnd);
+    document.addEventListener("mouseup", holdEnd);
     els.stealth.addEventListener("mousedown", holdStart);
     els.stealth.addEventListener("touchstart", holdStart, { passive: false });
     els.stealth.addEventListener("mouseup", holdEnd);
