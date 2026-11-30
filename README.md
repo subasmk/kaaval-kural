@@ -105,6 +105,6 @@ Say "I am safe" or press and hold the screen for 2 seconds to cancel. For presen
 
 ## Android app (APK)
 
-`apk/KaavalKural.apk` is a native shell around the same web app. It adds silent SMS, native speech recognition and
+The Android app (`KaavalKural.apk`, shared as a file with the submission) is a native shell around the same web app. It adds silent SMS, native speech recognition and
 live location updates. Install: copy it to the phone, open it, allow "install unknown apps", then run the setup.
-It is a signed prototype build, not on the Play Store. Source of the shell: `android/` is not included in this repo.
+It is a signed prototype build, not on the Play Store. The shell is a thin Java WebView app with a bridge for SMS, speech and permissions; its web content is this repo's files.
