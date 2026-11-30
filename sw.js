@@ -1,4 +1,4 @@
-var CACHE = "kaaval-kural-v2";
+var CACHE = "kaaval-kural-v3";
 var ASSETS = ["./", "index.html", "css/style.css", "js/app.js", "js/ui.js", "config.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", function (e) {

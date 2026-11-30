@@ -22,3 +22,8 @@ Record your screen + voice. Open the app first, mic allowed.
 
 Tips: keep the tab fullscreen, speak close to the mic, and if the mic mishears
 you once, use the typed fallback box and keep rolling — it is the same flow.
+
+## Note on the silent screen
+
+By default, after the trigger the phone shows only an idle clock. For a video or live demo, switch on
+Log > Demo view first, so the alert and notification details are visible.

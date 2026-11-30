@@ -62,6 +62,7 @@
           <button id="addContact" class="btn small">Add</button>
         </div>
         <button id="demoContacts" class="btn ghost small">Load demo contacts</button>
+        <button id="editSetup" class="btn ghost small">Edit setup (message, words, permissions)</button>
       </div>
     </div>
 
@@ -83,12 +84,21 @@
 
     <div id="pane-log" class="pane">
       <div class="panel">
+        <label class="demo-row"><input type="checkbox" id="demoToggle"> <span><strong>Demo view</strong><br><small>Shows alert details on screen for presentations. Keep OFF in real use: after a trigger the phone shows only an idle clock.</small></span></label>
+      </div>
+      <div class="panel">
         <h2>Event log</h2>
         <ul id="eventLog" class="event-log"></ul>
       </div>
       <p class="hint foot">Prototype for Scaler × Wispr Flow "India Runs on Voice". Alerts are simulated unless an SMS gateway key is configured.</p>
     </div>
 
+  </section>
+
+  <!-- STEALTH SCREEN: looks like an idle clock, says nothing about an alert -->
+  <section id="stealthScreen" class="screen stealthscreen">
+    <div id="fakeClock">12:00</div>
+    <div id="fakeDate"></div>
   </section>
 
   <!-- CHECK-IN SCREEN -->
@@ -120,6 +130,48 @@
   </section>
 
 </main>
+
+
+<!-- FIRST-RUN SETUP -->
+<div id="setupScreen" class="setup hidden">
+  <div class="setup-in">
+    <div class="brand"><span class="brand-mark">கா</span><div><h1>Set up Kaaval Kural</h1><p class="tagline">1 minute. Everything stays on this phone.</p></div></div>
+
+    <div class="panel">
+      <h2>1. Who should be alerted?</h2>
+      <div class="srow"><input id="sName1" type="text" placeholder="Name (e.g. Amma)"><input id="sPhone1" type="tel" placeholder="Phone number"></div>
+      <div class="srow"><input id="sName2" type="text" placeholder="Name (optional)"><input id="sPhone2" type="tel" placeholder="Phone (optional)"></div>
+      <div class="srow"><input id="sName3" type="text" placeholder="Name (optional)"><input id="sPhone3" type="tel" placeholder="Phone (optional)"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2. What should the alert say?</h2>
+      <textarea id="sMsg" rows="3"></textarea>
+      <p class="hint">Your live location link is added automatically.</p>
+    </div>
+
+    <div class="panel">
+      <h2>3. Your alert words</h2>
+      <input id="sWords" type="text" placeholder="kaaval, help me, bachao">
+      <p class="hint">Separate with commas. Any language. Pick words you would really say.</p>
+    </div>
+
+    <div class="panel">
+      <h2>4. Permissions</h2>
+      <ul class="perms">
+        <li><b>Microphone</b><span>to hear your alert word</span><button class="btn small" data-perm="mic">Allow</button></li>
+        <li><b>Location</b><span>to send where you are</span><button class="btn small" data-perm="loc">Allow</button></li>
+        <li><b>Notifications</b><span>to show the guard is running</span><button class="btn small" data-perm="notif">Allow</button></li>
+        <li id="permSms"><b>SMS</b><span id="smsReason">to text your contacts silently (Android app only)</span><button class="btn small" data-perm="sms">Allow</button></li>
+        <li><b>Stay awake</b><span>keeps the screen on so the guard keeps listening</span><button class="btn small" data-perm="wake">Allow</button></li>
+      </ul>
+      <p id="permNote" class="hint"></p>
+    </div>
+
+    <button id="setupDone" class="btn big wide">Continue</button>
+    <button id="setupSkip" class="btn ghost wide">Skip for now</button>
+  </div>
+</div>
 
 <nav class="tabbar" aria-label="Sections">
   <button class="tab on" data-tab="guard"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Guard</button>

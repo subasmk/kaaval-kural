@@ -80,3 +80,31 @@ Open the live link on your phone in Chrome (Android) or Safari (iPhone), then us
 after the first load, and uses a big mic button, a one-tap SOS button and a bottom tab bar
 (Guard, Contacts, Trip, Log). Microphone and location need your permission when asked.
 A native APK is not part of this prototype.
+
+## First-run setup
+
+On first open the app asks for trusted contact number(s), the alert message, your alert words, and the
+permissions it needs (microphone, location, notifications, SMS on Android, keep-awake), each with a one-line
+reason. Everything is stored on the phone only. Re-open it any time from Contacts > "Edit setup".
+
+## Silent by design
+
+After an alert word the screen shows only an idle clock. No "alert sent" text, no sound, one short vibration.
+Say "I am safe" or press and hold the screen for 2 seconds to cancel. For presentations, turn on
+**Log > Demo view** to show alert details on screen.
+
+## What is real and what is simulated (honest)
+
+| Part | Web app / PWA | Android app (APK) |
+| --- | --- | --- |
+| Voice trigger | Real, Chrome Web Speech API (needs mic permission, tab open) | Real, Android SpeechRecognizer (app open, screen kept on) |
+| Live location link | Real GPS, Google Maps link | Real GPS, Google Maps link, re-sent every 2 minutes while the alert is active |
+| SMS to contacts | Not silent. A web page cannot send SMS, so the SMS app opens with the message and location ready (sms: link), plus a Call link | Real, sent silently in the background with SmsManager (SEND_SMS permission) |
+| Server / SMS gateway | None. Simulated when no key is set | None needed, uses the phone's SIM |
+| Background listening with screen off | Not possible in a browser | Not yet. Foreground service is the Round 3 plan |
+
+## Android app (APK)
+
+`apk/KaavalKural.apk` is a native shell around the same web app. It adds silent SMS, native speech recognition and
+live location updates. Install: copy it to the phone, open it, allow "install unknown apps", then run the setup.
+It is a signed prototype build, not on the Play Store. Source of the shell: `android/` is not included in this repo.
