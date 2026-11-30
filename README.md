@@ -79,7 +79,7 @@ Open the live link on your phone in Chrome (Android) or Safari (iPhone), then us
 **Install app / Add to Home Screen**. It opens full screen with its own icon, works offline
 after the first load, and uses a big mic button, a one-tap SOS button and a bottom tab bar
 (Guard, Contacts, Trip, Log). Microphone and location need your permission when asked.
-A native APK is not part of this prototype.
+A native Android app is the Round 3 plan (see below). This submission is the PWA.
 
 ## First-run setup
 
@@ -89,13 +89,13 @@ reason. Everything is stored on the phone only. Re-open it any time from Contact
 
 ## Silent by design
 
-After an alert word the screen shows only an idle clock. No "alert sent" text, no sound, one short vibration.
+After an alert word the normal Guard screen stays exactly as it is. No "alert sent" text, no black screen, no sound, one short vibration. The SMS links, location and log run in the background.
 Say "I am safe" or press and hold the screen for 2 seconds to cancel. For presentations, turn on
 **Log > Demo view** to show alert details on screen.
 
 ## What is real and what is simulated (honest)
 
-| Part | Web app / PWA | Android app (APK) |
+| Part | Web app / PWA (this submission) | Android app (Round 3 plan) |
 | --- | --- | --- |
 | Voice trigger | Real, Chrome Web Speech API (needs mic permission, tab open) | Real, Android SpeechRecognizer (app open, screen kept on) |
 | Live location link | Real GPS, Google Maps link | Real GPS, Google Maps link, re-sent every 2 minutes while the alert is active |
@@ -103,8 +103,8 @@ Say "I am safe" or press and hold the screen for 2 seconds to cancel. For presen
 | Server / SMS gateway | None. Simulated when no key is set | None needed, uses the phone's SIM |
 | Background listening with screen off | Not possible in a browser | Not yet. Foreground service is the Round 3 plan |
 
-## Android app (APK)
+## Android app (Round 3 plan)
 
-The Android app (`KaavalKural.apk`, shared as a file with the submission) is a native shell around the same web app. It adds silent SMS, native speech recognition and
-live location updates. Install: copy it to the phone, open it, allow "install unknown apps", then run the setup.
-It is a signed prototype build, not on the Play Store. The shell is a thin Java WebView app with a bridge for SMS, speech and permissions; its web content is this repo's files.
+A native Android shell around the same web app is the Round 3 plan. It adds silent SMS (SmsManager), native speech
+recognition and live location updates every few minutes. A prototype shell exists but is untested on a real device and is not part of this
+submission. The table above shows the Android column as planned behaviour, not as shipped.
