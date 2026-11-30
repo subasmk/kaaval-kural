@@ -71,3 +71,12 @@ sent anywhere unless an SMS gateway key is configured.
 
 *Prototype built during the hackathon (27–30 Nov 2026). Team: Subash M (solo),
 VSB College of Engineering and Technical Campus.*
+
+
+## Install as a mobile app (PWA)
+
+Open the live link on your phone in Chrome (Android) or Safari (iPhone), then use
+**Install app / Add to Home Screen**. It opens full screen with its own icon, works offline
+after the first load, and uses a big mic button, a one-tap SOS button and a bottom tab bar
+(Guard, Contacts, Trip, Log). Microphone and location need your permission when asked.
+A native APK is not part of this prototype.

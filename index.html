@@ -2,49 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kaaval Kural — Voice-First Silent Safety Alert</title>
-<meta name="description" content="Kaaval Kural: a voice-triggered silent safety alert for women travelling alone. Speak your trigger word, help is on the way.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kaaval Kural</title>
+<meta name="description" content="Kaaval Kural: a voice-triggered silent safety alert for women travelling alone.">
+<meta name="theme-color" content="#0b0e18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaaval Kural">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="app">
 
 <header class="topbar">
   <div class="brand">
     <span class="brand-mark">கா</span>
-    <div>
-      <h1>Kaaval Kural</h1>
-      <p class="tagline">Voice-first silent safety alert</p>
-    </div>
+    <div><h1>Kaaval Kural</h1><p class="tagline">Your voice is your guard</p></div>
   </div>
-  <div id="keyStatus" class="key-status" title="Runtime configuration">config loading…</div>
+  <button id="installBtn" class="install hidden">Install</button>
 </header>
+<div id="keyStatus" class="key-status">config loading…</div>
 
 <main>
 
-  <!-- GUARD SCREEN -->
+  <!-- GUARD SCREEN (home) -->
   <section id="guardScreen" class="screen active">
-    <div class="guard-core">
-      <button id="micButton" class="mic-button" aria-label="Press and speak your trigger word">
-        <span class="mic-ring"></span>
-        <span class="mic-icon">🎙️</span>
-      </button>
-      <p id="listenState" class="listen-state">Voice guard is OFF</p>
-      <p class="hint">Say your trigger word: <strong>"Kaaval"</strong> · "help me" · "bachao" · "kaapaathunga"</p>
-      <div class="heard-box">
-        <span class="heard-label">Heard:</span>
-        <span id="heardText" class="heard-text">—</span>
-      </div>
-      <div id="typedFallback" class="typed-fallback hidden">
-        <p class="hint">No microphone here? Type what you would say:</p>
-        <div class="typed-row">
-          <input id="typedPhrase" type="text" placeholder='e.g. "Kaaval, help me"' autocomplete="off">
-          <button id="typedSend" class="btn small">Send</button>
+
+    <div id="pane-guard" class="pane on">
+      <div class="guard-core">
+        <button id="micButton" class="mic-button" aria-label="Turn voice guard on or off">
+          <span class="mic-ring"></span><span class="mic-ring r2"></span>
+          <svg class="mic-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2Z"/></svg>
+        </button>
+        <p id="listenState" class="listen-state">Voice guard is OFF</p>
+        <p class="hint">Tap the mic, then say <strong>"Kaaval"</strong>, "help me", "bachao" or "kaapaathunga"</p>
+        <div class="heard-box"><span class="heard-label">Heard</span><span id="heardText" class="heard-text">—</span></div>
+        <div id="typedFallback" class="typed-fallback hidden">
+          <p class="hint">No microphone? Type what you would say:</p>
+          <div class="typed-row">
+            <input id="typedPhrase" type="text" placeholder='"Kaaval, help me"' autocomplete="off">
+            <button id="typedSend" class="btn small">Send</button>
+          </div>
         </div>
       </div>
+      <button id="sosButton" class="sos">SOS<span>Tap for silent alert</span></button>
     </div>
 
-    <div class="panel-row">
+    <div id="pane-contacts" class="pane">
       <div class="panel">
         <h2>Trusted contacts</h2>
         <ul id="contactList" class="contact-list"></ul>
@@ -55,26 +63,32 @@
         </div>
         <button id="demoContacts" class="btn ghost small">Load demo contacts</button>
       </div>
+    </div>
 
+    <div id="pane-trip" class="pane">
       <div class="panel">
         <h2>Trip watch</h2>
         <p class="hint">Walking home alone? Kaaval Kural checks on you by voice. No answer in 30s triggers an alert.</p>
-        <label class="hint" for="watchInterval">Check-in every:</label>
+        <label class="hint" for="watchInterval">Check in every</label>
         <select id="watchInterval">
           <option value="30">30 sec (demo)</option>
           <option value="60">1 min</option>
           <option value="120" selected>2 min</option>
           <option value="300">5 min</option>
         </select>
-        <button id="watchToggle" class="btn">Start trip watch</button>
+        <button id="watchToggle" class="btn wide">Start trip watch</button>
         <p id="watchState" class="hint"></p>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>Event log</h2>
-      <ul id="eventLog" class="event-log"></ul>
+    <div id="pane-log" class="pane">
+      <div class="panel">
+        <h2>Event log</h2>
+        <ul id="eventLog" class="event-log"></ul>
+      </div>
+      <p class="hint foot">Prototype for Scaler × Wispr Flow "India Runs on Voice". Alerts are simulated unless an SMS gateway key is configured.</p>
     </div>
+
   </section>
 
   <!-- CHECK-IN SCREEN -->
@@ -83,7 +97,7 @@
     <p class="checkin-question">Are you safe?</p>
     <p class="hint">Say <strong>"I am safe"</strong> or tap the button.</p>
     <div id="checkinCountdown" class="countdown">30</div>
-    <button id="checkinSafe" class="btn big safe">I AM SAFE</button>
+    <button id="checkinSafe" class="btn big safe wide">I AM SAFE</button>
   </section>
 
   <!-- ALERT SCREEN -->
@@ -91,30 +105,32 @@
     <div class="alert-pulse"></div>
     <h2 class="alert-title">SILENT ALERT ACTIVE</h2>
     <p class="alert-sub">Your trusted contacts are being notified. Stay on this screen.</p>
-
     <div class="panel dark">
       <h3>Your location</h3>
       <p id="locationText">Locating…</p>
       <a id="mapLink" class="btn ghost small hidden" target="_blank" rel="noopener">Open in maps</a>
     </div>
-
     <div class="panel dark">
       <h3>Notifications</h3>
       <ul id="notifyLog" class="event-log"></ul>
     </div>
-
     <p class="hint">To cancel, say <strong>"I am safe"</strong> or press and hold below.</p>
-    <button id="cancelAlert" class="btn big safe">HOLD TO CANCEL — I AM SAFE</button>
+    <button id="cancelAlert" class="btn big safe wide">HOLD TO CANCEL — I AM SAFE</button>
     <p id="cancelState" class="hint"></p>
   </section>
 
 </main>
 
-<footer>
-  <p>Kaaval Kural — prototype for Scaler × Wispr Flow "India Runs on Voice". Alerts are simulated unless an SMS gateway key is configured.</p>
-</footer>
+<nav class="tabbar" aria-label="Sections">
+  <button class="tab on" data-tab="guard"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Guard</button>
+  <button class="tab" data-tab="contacts"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4ZM8 12a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4ZM8 14c-.3 0-.6 0-1 .1C5.2 14.4 2 15.5 2 17.5V20h5v-2c0-1.4.8-2.7 2.1-3.6A9 9 0 0 0 8 14Z"/></svg>Contacts</button>
+  <button class="tab" data-tab="trip"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z"/></svg>Trip</button>
+  <button class="tab" data-tab="log"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h16v2H4V5Zm0 6h16v2H4v-2Zm0 6h10v2H4v-2Z"/></svg>Log</button>
+</nav>
 
+</div>
 <script src="config.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
