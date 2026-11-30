@@ -1,0 +1,12 @@
+services:
+  kaaval-kural:
+    build: .
+    ports:
+      - "8080:80"
+    env_file:
+      - .env
+    environment:
+      # Works with no .env too: config.js falls back to simulation mode.
+      - SMS_GATEWAY_KEY=${SMS_GATEWAY_KEY:-}
+      - SMS_GATEWAY_NAME=${SMS_GATEWAY_NAME:-}
+    restart: unless-stopped

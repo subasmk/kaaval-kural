@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaaval Kural — Voice-First Silent Safety Alert</title>
+<meta name="description" content="Kaaval Kural: a voice-triggered silent safety alert for women travelling alone. Speak your trigger word, help is on the way.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">கா</span>
+    <div>
+      <h1>Kaaval Kural</h1>
+      <p class="tagline">Voice-first silent safety alert</p>
+    </div>
+  </div>
+  <div id="keyStatus" class="key-status" title="Runtime configuration">config loading…</div>
+</header>
+
+<main>
+
+  <!-- GUARD SCREEN -->
+  <section id="guardScreen" class="screen active">
+    <div class="guard-core">
+      <button id="micButton" class="mic-button" aria-label="Press and speak your trigger word">
+        <span class="mic-ring"></span>
+        <span class="mic-icon">🎙️</span>
+      </button>
+      <p id="listenState" class="listen-state">Voice guard is OFF</p>
+      <p class="hint">Say your trigger word: <strong>"Kaaval"</strong> · "help me" · "bachao" · "kaapaathunga"</p>
+      <div class="heard-box">
+        <span class="heard-label">Heard:</span>
+        <span id="heardText" class="heard-text">—</span>
+      </div>
+      <div id="typedFallback" class="typed-fallback hidden">
+        <p class="hint">No microphone here? Type what you would say:</p>
+        <div class="typed-row">
+          <input id="typedPhrase" type="text" placeholder='e.g. "Kaaval, help me"' autocomplete="off">
+          <button id="typedSend" class="btn small">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <div class="panel">
+        <h2>Trusted contacts</h2>
+        <ul id="contactList" class="contact-list"></ul>
+        <div class="contact-form">
+          <input id="contactName" type="text" placeholder="Name">
+          <input id="contactPhone" type="tel" placeholder="Phone">
+          <button id="addContact" class="btn small">Add</button>
+        </div>
+        <button id="demoContacts" class="btn ghost small">Load demo contacts</button>
+      </div>
+
+      <div class="panel">
+        <h2>Trip watch</h2>
+        <p class="hint">Walking home alone? Kaaval Kural checks on you by voice. No answer in 30s triggers an alert.</p>
+        <label class="hint" for="watchInterval">Check-in every:</label>
+        <select id="watchInterval">
+          <option value="30">30 sec (demo)</option>
+          <option value="60">1 min</option>
+          <option value="120" selected>2 min</option>
+          <option value="300">5 min</option>
+        </select>
+        <button id="watchToggle" class="btn">Start trip watch</button>
+        <p id="watchState" class="hint"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Event log</h2>
+      <ul id="eventLog" class="event-log"></ul>
+    </div>
+  </section>
+
+  <!-- CHECK-IN SCREEN -->
+  <section id="checkinScreen" class="screen checkin">
+    <h2>Trip watch check-in</h2>
+    <p class="checkin-question">Are you safe?</p>
+    <p class="hint">Say <strong>"I am safe"</strong> or tap the button.</p>
+    <div id="checkinCountdown" class="countdown">30</div>
+    <button id="checkinSafe" class="btn big safe">I AM SAFE</button>
+  </section>
+
+  <!-- ALERT SCREEN -->
+  <section id="alertScreen" class="screen alert">
+    <div class="alert-pulse"></div>
+    <h2 class="alert-title">SILENT ALERT ACTIVE</h2>
+    <p class="alert-sub">Your trusted contacts are being notified. Stay on this screen.</p>
+
+    <div class="panel dark">
+      <h3>Your location</h3>
+      <p id="locationText">Locating…</p>
+      <a id="mapLink" class="btn ghost small hidden" target="_blank" rel="noopener">Open in maps</a>
+    </div>
+
+    <div class="panel dark">
+      <h3>Notifications</h3>
+      <ul id="notifyLog" class="event-log"></ul>
+    </div>
+
+    <p class="hint">To cancel, say <strong>"I am safe"</strong> or press and hold below.</p>
+    <button id="cancelAlert" class="btn big safe">HOLD TO CANCEL — I AM SAFE</button>
+    <p id="cancelState" class="hint"></p>
+  </section>
+
+</main>
+
+<footer>
+  <p>Kaaval Kural — prototype for Scaler × Wispr Flow "India Runs on Voice". Alerts are simulated unless an SMS gateway key is configured.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
