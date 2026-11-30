@@ -35,9 +35,12 @@
   ];
 
   if (SETTINGS.words && SETTINGS.words.length) {
-    TRIGGER_PHRASES = SETTINGS.words.map(function (w) {
-      return String(w).toLowerCase().replace(/[.,!?"'\u2019;:\-]/g, " ").replace(/\s+/g, " ").trim();
-    }).filter(Boolean);
+    // Custom words are ADDED to the built-ins, never replace them — a user who
+    // types one word of their own must not lose "help me" / "bachao".
+    SETTINGS.words.forEach(function (w) {
+      var n = String(w).toLowerCase().replace(/[.,!?"'\u2019;:\-]/g, " ").replace(/\s+/g, " ").trim();
+      if (n && TRIGGER_PHRASES.indexOf(n) === -1) TRIGGER_PHRASES.push(n);
+    });
   }
 
   // Checked BEFORE triggers so "i am safe" never trips "help"-style matches.
@@ -243,7 +246,25 @@
       try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
     }
     logEvent("<strong>SILENT ALERT TRIGGERED</strong> (" + escapeHtml(source) + ")", true);
-    shareLocation(function (url) { notifyContacts(url); });
+    // Notify FIRST — never make contacts wait for a GPS fix. The location
+    // follows as an update the moment it resolves.
+    notifyContacts(null, true);
+    shareLocation(function (url) { if (url) sendLocationUpdate(url); });
+  }
+
+  function sendLocationUpdate(url) {
+    var msg = "Location update — I still need help. My live location: " + url;
+    if (window.KKNative && window.KKNative.sendSms) {
+      try {
+        window.KKNative.sendSms(JSON.stringify(state.contacts), msg);
+        logNotify("Location update sent to contacts");
+      } catch (e) { logNotify("Location update failed: " + escapeHtml(String(e))); }
+      return;
+    }
+    state.contacts.forEach(function (c) {
+      var ph = String(c.phone).replace(/[^+\d]/g, "");
+      logNotify('<strong>' + escapeHtml(c.name) + '</strong> location update <a href="sms:' + ph + '?body=' + encodeURIComponent(msg) + '">Send SMS</a> · <a href="' + url + '">Map</a>');
+    });
   }
 
   function shareLocation(done) {
@@ -278,17 +299,18 @@
     );
   }
 
-  function alertMessage(url) {
-    return (SETTINGS.msg || "I need help. Please call me or come to my location now.") +
-      (url ? " My location: " + url : " (location unavailable)");
+  function alertMessage(url, pending) {
+    var base = SETTINGS.msg || "I need help. Please call me or come to my location now.";
+    if (url) return base + " My location: " + url;
+    return base + (pending ? " (live location link following in the next message)" : " (location unavailable)");
   }
 
-  function notifyContacts(url) {
+  function notifyContacts(url, pending) {
     if (state.contacts.length === 0) {
       logNotify("No trusted contacts saved — add contacts on the Contacts tab");
       return;
     }
-    var msg = alertMessage(url);
+    var msg = alertMessage(url, pending);
     // Native Android build: real SMS, sent silently in the background.
     if (window.KKNative && window.KKNative.sendSms) {
       try {
@@ -414,14 +436,14 @@
 
   /* ---------------------------------------------------------------- speech in */
 
-  function handlePhrase(raw, source) {
+  function handlePhrase(raw, source, isInterim) {
     var phrase = normalise(raw);
     if (!phrase) return;
     els.heard.textContent = raw;
     if (matchesAny(phrase, SAFE_PHRASES)) {
       if (state.alertActive) { cancelAlert("voice: " + source); return; }
       if (els.checkin.classList.contains("active")) { answerCheckin("voice: " + source); return; }
-      logEvent('Heard "' + escapeHtml(raw) + '" — nothing to cancel');
+      if (!isInterim) logEvent('Heard "' + escapeHtml(raw) + '" — nothing to cancel');
       return;
     }
     if (matchesAny(phrase, TRIGGER_PHRASES)) {
@@ -432,10 +454,33 @@
       triggerAlert("voice trigger: " + source);
       return;
     }
-    logEvent('Heard "' + escapeHtml(raw) + '" — no trigger word');
+    // Interim results that match nothing are just half-formed speech — stay
+    // silent. Only final results get logged.
+    if (!isInterim) logEvent('Heard "' + escapeHtml(raw) + '" — no trigger word');
   }
 
   var recognition = null;
+  var restartDelay = 300;
+
+  /* ------------------------------------------------------------- wake lock */
+  // The guard only works while the screen is awake. Hold a wake lock for as
+  // long as the guard is ON — the one granted during setup dies with the tab.
+  var wakeLock = null;
+  function requestWakeLock() {
+    if (!("wakeLock" in navigator)) return;
+    try {
+      navigator.wakeLock.request("screen").then(function (wl) {
+        wakeLock = wl;
+        wl.addEventListener("release", function () { wakeLock = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && state.listening && !wakeLock) requestWakeLock();
+  });
 
   function speechRecognitionAvailable() {
     return !!(window.KKNative || window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -460,6 +505,7 @@
       els.mic.classList.add("listening");
       els.listenState.textContent = "Voice guard is ON — listening for your trigger word";
       els.listenState.classList.add("on");
+      requestWakeLock();
       logEvent("Voice guard switched ON (native)");
       return;
     }
@@ -467,13 +513,15 @@
     recognition = new SR();
     recognition.lang = "en-IN";
     recognition.continuous = true;
-    recognition.interimResults = false;
+    // Interim results ON: a trigger word fires the alert the moment it is
+    // heard, not seconds later when the sentence is finalised.
+    recognition.interimResults = true;
 
     recognition.onresult = function (event) {
+      restartDelay = 300; // healthy again — reset the restart backoff
       for (var i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          handlePhrase(event.results[i][0].transcript, "microphone");
-        }
+        var r = event.results[i];
+        handlePhrase(r[0].transcript, "microphone", !r.isFinal);
       }
     };
     recognition.onerror = function (event) {
@@ -482,13 +530,27 @@
         els.listenState.textContent = "Mic blocked — typed fallback enabled";
         state.listening = false;
         els.mic.classList.remove("listening");
+        els.listenState.classList.remove("on");
+        releaseWakeLock();
+      } else if (event.error === "network") {
+        // Chrome's recogniser needs internet. Keep the guard armed, back off,
+        // and surface the typed fallback instead of dying silently.
+        els.typedFallback.classList.remove("hidden");
+        els.listenState.textContent = "Voice needs internet — retrying… (typed fallback ready)";
+        logEvent("Speech service unreachable (network) — retrying with backoff");
       }
+      // "no-speech" / "aborted" / "audio-capture": onend restarts us.
     };
     recognition.onend = function () {
-      // browsers stop continuous recognition after silence; restart while ON
-      if (state.listening) {
-        try { recognition.start(); } catch (e) {}
-      }
+      // Browsers stop continuous recognition after silence or errors; restart
+      // while ON — with backoff, so an error loop cannot spin CPU/battery.
+      if (!state.listening) return;
+      restartDelay = Math.min(restartDelay * 2, 3000);
+      window.setTimeout(function () {
+        if (state.listening && recognition) {
+          try { recognition.start(); } catch (e) {}
+        }
+      }, restartDelay);
     };
 
     try {
@@ -497,6 +559,7 @@
       els.mic.classList.add("listening");
       els.listenState.textContent = "Voice guard is ON — listening for your trigger word";
       els.listenState.classList.add("on");
+      requestWakeLock();
       logEvent("Voice guard switched ON");
     } catch (e) {
       els.typedFallback.classList.remove("hidden");
@@ -505,6 +568,7 @@
 
   function stopListening() {
     state.listening = false;
+    releaseWakeLock();
     if (recognition) { try { recognition.stop(); } catch (e) {} }
     if (window.KKNative && window.KKNative.stopListening) { try { window.KKNative.stopListening(); } catch (e) {} }
     els.mic.classList.remove("listening");
@@ -516,6 +580,9 @@
   /* ---------------------------------------------------------------- wiring */
 
   function init() {
+    // The SOS button fires the alert directly — it must never depend on the
+    // typed-fallback box or on the current trigger-word list.
+    window.KK_TRIGGER_SOS = function () { triggerAlert("SOS button"); };
     renderKeyStatus();
     loadContacts();
     renderContacts();
@@ -564,7 +631,9 @@
     els.stealth.addEventListener("mousedown", holdStart);
     els.stealth.addEventListener("touchstart", holdStart, { passive: false });
     els.stealth.addEventListener("mouseup", holdEnd);
+    els.stealth.addEventListener("mouseleave", holdEnd);
     els.stealth.addEventListener("touchend", holdEnd);
+    els.stealth.addEventListener("touchcancel", holdEnd);
     if (els.demoToggle) {
       els.demoToggle.checked = isDemo();
       els.demoToggle.addEventListener("change", function () {

@@ -18,6 +18,9 @@
 
   var sos = document.getElementById("sosButton");
   if (sos) sos.addEventListener("click", function () {
+    // Direct trigger: the SOS must fire even if the user's custom words
+    // replaced the defaults, and without depending on the typed-fallback box.
+    if (window.KK_TRIGGER_SOS) { window.KK_TRIGGER_SOS(); return; }
     var inp = document.getElementById("typedPhrase");
     inp.value = "kaaval help me";
     document.getElementById("typedSend").click();
