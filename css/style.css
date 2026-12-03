@@ -1,5 +1,5 @@
 /* Kaaval Kural: mobile-first installable app. Dark guard theme, red alert state. */
-:root{--bg:#0b0e18;--panel:#141a2b;--panel2:#1a2238;--ink:#f1f4fb;--dim:#8b97b3;--red:#e63946;--red2:#7c1d2b;--safe:#2ecc8f;--gold:#f2c14e;--line:#252e48;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f4ead5;--panel:#fffaf0;--panel2:#f2e3bf;--ink:#1a1a1a;--dim:#6b5d3f;--red:#d62839;--red2:#9c1c2a;--safe:#2fa36b;--gold:#f2b705;--line:#1a1a1a;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 body{display:flex;justify-content:center}
@@ -91,3 +91,56 @@ textarea{width:100%;background:var(--panel);color:var(--ink);border:1px solid va
 .perms li span{grid-column:1;font-size:12px;color:var(--dim)}
 .perms li button{grid-column:2;grid-row:1 / span 2}
 .perms li.ok button{background:var(--safe);color:#04281a}
+
+
+/* ===== Notebook theme (design B) ===== */
+body{font-family:Georgia,"Times New Roman",serif}
+.app{background:var(--bg) repeating-linear-gradient(#f4ead500 0 31px,#d9c9a466 31px 32px)}
+h1{font-size:28px;font-style:italic;letter-spacing:0}
+h2,h3,.btn,.tab,.listen-state{font-family:Georgia,serif}
+.hint,.tagline,input,select,textarea,.event-log li,.contact-list li,.heard-box,.perms li span{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.brand-mark{background:var(--gold);color:#1a1a1a;border:2.5px solid #1a1a1a;box-shadow:3px 3px 0 #1a1a1a;border-radius:10px}
+.install{background:var(--panel);border:2px solid #1a1a1a;box-shadow:2px 2px 0 #1a1a1a;color:#1a1a1a}
+.key-status{color:var(--dim)}
+.panel,.heard-box{background:var(--panel);border:2.5px solid #1a1a1a;border-radius:8px;box-shadow:4px 4px 0 #1a1a1a}
+.panel.dark{background:#ffe3e3;border-color:#1a1a1a}
+.heard-label{color:var(--red)}
+input,select,textarea{background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:8px;min-height:48px}
+.contact-list li,.event-log li,.perms li{border-bottom:1.5px dashed #bba980}
+.event-log .time{color:var(--red)}.event-log li.alert-entry{color:var(--red2);font-weight:700}
+.event-log a{color:#1c5fd1}
+.btn{background:var(--gold);color:#1a1a1a;border:2.5px solid #1a1a1a;border-radius:8px;box-shadow:3px 3px 0 #1a1a1a;min-height:48px}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.btn.ghost{background:var(--panel);color:#1a1a1a;border:2px solid #1a1a1a}
+.btn.safe{background:var(--safe);color:#fff}
+.acts a{background:var(--panel);border:2px solid #1a1a1a;color:#1a1a1a}
+.guard-core{padding:8px 0}
+.guard-card{display:flex;align-items:center;gap:16px;background:var(--panel);border:2.5px solid #1a1a1a;border-radius:6px;box-shadow:5px 5px 0 #1a1a1a;padding:14px;margin-top:10px;transform:rotate(-1deg);text-align:left}
+.mic-button{margin:0;flex:none;width:92px;height:92px;background:#e8e0cc;color:#1a1a1a;border:2.5px solid #1a1a1a;box-shadow:3px 3px 0 #1a1a1a}
+.mic-svg{width:40px;height:40px}
+.mic-button.listening{background:var(--gold);box-shadow:3px 3px 0 #1a1a1a}
+.mic-button.listening .mic-ring{border-color:var(--red)}
+.guard-card .listen-state{margin:0;font-size:20px;font-style:italic}
+.listen-state.on{color:var(--safe)}
+.guard-card .hint{margin-top:4px}
+.heard-box{margin-top:16px;transform:rotate(.5deg)}
+.sos{position:relative;overflow:hidden;margin:26px 0 8px;padding:30px 18px;border:2.5px solid #1a1a1a;border-radius:8px;box-shadow:6px 6px 0 #1a1a1a;background:var(--red);font-family:Georgia,serif;font-style:italic;font-size:48px;letter-spacing:4px;transform:rotate(1deg);touch-action:none;user-select:none;-webkit-user-select:none}
+.sos span{font-family:system-ui,sans-serif;font-style:normal;font-size:13px;letter-spacing:0;opacity:1;position:relative;z-index:2}
+.sos .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#1a1a1a55;z-index:1}
+.sos.holding .fill{width:100%;transition:width 1.5s linear}
+.sos.holding{transform:rotate(1deg) translate(2px,2px);box-shadow:3px 3px 0 #1a1a1a}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:22px}
+.tile{background:var(--panel);border:2px solid #1a1a1a;border-radius:6px;box-shadow:3px 3px 0 #1a1a1a;padding:14px 4px;font-family:system-ui,sans-serif;font-size:13px;font-weight:700;color:#1a1a1a;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px}
+.tile svg{width:24px;height:24px}
+.tile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.tabbar{background:#fffaf0;border-top:2.5px solid #1a1a1a;backdrop-filter:none}
+.tab{color:var(--dim);font-family:system-ui,sans-serif;font-size:12px;min-height:56px}
+.tab.on{color:#1a1a1a}.tab.on svg{color:var(--red)}
+.tab.on::after{content:"";width:22px;height:3px;background:var(--red);margin-top:2px}
+.checkin h2{color:var(--dim)}.checkin-question{font-style:italic}
+.countdown{color:var(--red);font-style:italic}
+.alert-pulse{background:var(--red);border:2.5px solid #1a1a1a}
+.alert-title{color:var(--red);font-style:italic}
+.setup{background:var(--bg) repeating-linear-gradient(#f4ead500 0 31px,#d9c9a466 31px 32px)}
+.perms li.ok button{background:var(--safe);color:#fff}
+@media (min-width:600px){.app{border:2.5px solid #1a1a1a}}
