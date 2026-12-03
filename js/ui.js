@@ -17,7 +17,7 @@
   tick(); setInterval(tick, 20000);
 
   var sos = document.getElementById("sosButton");
-  if (sos) sos.addEventListener("click", function () {
+  function fireSos() {
     // Direct trigger: the SOS must fire even if the user's custom words
     // replaced the defaults, and without depending on the typed-fallback box.
     if (window.KK_TRIGGER_SOS) { window.KK_TRIGGER_SOS(); return; }
@@ -25,6 +25,28 @@
     inp.value = "kaaval help me";
     document.getElementById("typedSend").click();
     inp.value = "";
+  }
+  if (sos) {
+    // Hold 1.5 s so a pocket tap cannot fire it; keyboard Enter/Space still works.
+    var holdT = null;
+    var startHold = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      sos.classList.add("holding");
+      clearTimeout(holdT);
+      holdT = setTimeout(function () {
+        sos.classList.remove("holding"); holdT = null;
+        if (navigator.vibrate) navigator.vibrate(60);
+        fireSos();
+      }, 1500);
+    };
+    var endHold = function () { sos.classList.remove("holding"); clearTimeout(holdT); holdT = null; };
+    sos.addEventListener("pointerdown", startHold);
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) { sos.addEventListener(n, endHold); });
+    sos.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    sos.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fireSos(); } });
+  }
+  document.querySelectorAll(".tile[data-go]").forEach(function (t) {
+    t.addEventListener("click", function () { openTab(t.dataset.go); });
   });
 
   var deferred = null, ib = document.getElementById("installBtn");
@@ -99,7 +121,15 @@
   el("setupDone").addEventListener("click", saveSetup);
   el("setupSkip").addEventListener("click", function () { try { localStorage.setItem("kk_setup_done", "1"); } catch (e) {} closeSetup(); });
   var es = el("editSetup"); if (es) es.addEventListener("click", openSetup);
-  try { if (!localStorage.getItem("kk_setup_done") && !location.search.match(/nosetup/)) openSetup(); } catch (e) {}
+  // Setup opens first on a fresh browser visit, and again once on the first launch of the
+  // installed app (home-screen / standalone), even if setup was done in the browser tab before.
+  try {
+    var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    var firstInstalledLaunch = standalone && !localStorage.getItem("kk_installed_setup");
+    if (firstInstalledLaunch) localStorage.setItem("kk_installed_setup", "1");
+    if ((!localStorage.getItem("kk_setup_done") || firstInstalledLaunch) && !location.search.match(/nosetup/)) openSetup();
+  } catch (e) {}
+  window.addEventListener("appinstalled", function () { try { localStorage.removeItem("kk_installed_setup"); } catch (e) {} });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
