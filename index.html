@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Kaaval Kural</title>
 <meta name="description" content="Kaaval Kural: a voice-triggered silent safety alert for women travelling alone.">
-<meta name="theme-color" content="#0b0e18">
+<meta name="theme-color" content="#f4ead5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kaaval Kural">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -34,12 +34,16 @@
 
     <div id="pane-guard" class="pane on">
       <div class="guard-core">
-        <button id="micButton" class="mic-button" aria-label="Turn voice guard on or off">
-          <span class="mic-ring"></span><span class="mic-ring r2"></span>
-          <svg class="mic-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2Z"/></svg>
-        </button>
-        <p id="listenState" class="listen-state">Voice guard is OFF</p>
-        <p class="hint">Tap the mic, then say <strong>"Kaaval"</strong>, "help me", "bachao" or "kaapaathunga"</p>
+        <div class="guard-card">
+          <button id="micButton" class="mic-button" aria-label="Turn voice guard on or off">
+            <span class="mic-ring"></span><span class="mic-ring r2"></span>
+            <svg class="mic-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2Z"/></svg>
+          </button>
+          <div>
+            <p id="listenState" class="listen-state">Voice guard is OFF</p>
+            <p class="hint">Tap the mic, then say <strong>"Kaaval"</strong>, "help me" or "bachao"</p>
+          </div>
+        </div>
         <div class="heard-box"><span class="heard-label">Heard</span><span id="heardText" class="heard-text">—</span></div>
         <div id="typedFallback" class="typed-fallback hidden">
           <p class="hint">No microphone? Type what you would say:</p>
@@ -49,7 +53,12 @@
           </div>
         </div>
       </div>
-      <button id="sosButton" class="sos">SOS<span>Tap for silent alert</span></button>
+      <button id="sosButton" class="sos"><i class="fill"></i>SOS<span>Hold 1.5 seconds for silent alert</span></button>
+      <div class="tiles">
+        <button class="tile" data-go="trip"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z"/></svg>Trip watch</button>
+        <button class="tile" data-go="contacts"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-3 0-9 1.5-9 4.5V21h18v-2.5c0-3-6-4.5-9-4.5Z"/></svg>Contacts</button>
+        <button class="tile" data-go="log"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5Zm3 4v2h8V7Zm0 4v2h8v-2Z"/></svg>Log</button>
+      </div>
     </div>
 
     <div id="pane-contacts" class="pane">
